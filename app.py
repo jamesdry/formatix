@@ -43,6 +43,7 @@ class ConverterApp:
         features = [
             ("Convert PDF to DOCX", self.open_pdf_to_docx),
             ("Convert DOCX to PDF", self.open_docx_to_pdf),
+            ("Convert PDF to TXT", self.open_pdf_to_txt),
             ("Convert PDF to JPG", self.open_pdf_to_jpg),
             ("Convert PDF to PNG", self.open_pdf_to_png),
             ("Convert JPG to PNG", self.open_jpg_to_png),
@@ -268,6 +269,24 @@ class ConverterApp:
             "PDF",
             [("DOCX Files", "*.docx")],
             (".docx",),
+            converter,
+        )
+
+    def open_pdf_to_txt(self):
+        def converter(pdf_file_path):
+            output_filename = os.path.basename(pdf_file_path).replace(".pdf", ".txt")
+            txt_file = os.path.join(self.get_downloads_folder(), output_filename)
+            with fitz.open(pdf_file_path) as pdf_document:
+                pages_text = [page.get_text() for page in pdf_document]
+            with open(txt_file, "w", encoding="utf-8") as txt_output:
+                txt_output.write("\n".join(pages_text))
+            return txt_file
+
+        self.create_single_file_conversion_window(
+            "PDF",
+            "TXT",
+            [("PDF Files", "*.pdf")],
+            (".pdf",),
             converter,
         )
 
