@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 
 import fitz
+import win32com.client
 from PIL import Image
 from PyPDF2 import PdfMerger, PdfReader, PdfWriter
 from docx2pdf import convert
@@ -43,6 +44,7 @@ class ConverterApp:
         features = [
             ("Convert PDF to DOCX", self.open_pdf_to_docx),
             ("Convert DOCX to PDF", self.open_docx_to_pdf),
+            ("Convert EXCEL to PDF", self.open_excel_to_pdf),
             ("Convert PDF to TXT", self.open_pdf_to_txt),
             ("Convert PDF to JPG", self.open_pdf_to_jpg),
             ("Convert PDF to PNG", self.open_pdf_to_png),
@@ -269,6 +271,33 @@ class ConverterApp:
             "PDF",
             [("DOCX Files", "*.docx")],
             (".docx",),
+            converter,
+        )
+
+    def open_excel_to_pdf(self):
+        def converter(excel_file_path):
+            output_filename = os.path.splitext(os.path.basename(excel_file_path))[0] + ".pdf"
+            pdf_file = os.path.join(self.get_downloads_folder(), output_filename)
+
+            excel_app = win32com.client.Dispatch("Excel.Application")
+            excel_app.Visible = False
+            excel_app.DisplayAlerts = False
+            try:
+                workbook = excel_app.Workbooks.Open(os.path.abspath(excel_file_path))
+                try:
+                    workbook.ExportAsFixedFormat(0, os.path.abspath(pdf_file))
+                finally:
+                    workbook.Close(False)
+            finally:
+                excel_app.Quit()
+
+            return pdf_file
+
+        self.create_single_file_conversion_window(
+            "EXCEL",
+            "PDF",
+            [("Excel Files", "*.xlsx *.xls")],
+            (".xlsx", ".xls"),
             converter,
         )
 
